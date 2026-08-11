@@ -1,0 +1,9 @@
+{
+  "ref": "INC-HIST-007",
+  "title": "Slow query pile-up after index drop during migration",
+  "doc_type": "HISTORICAL_INCIDENT",
+  "services": ["postgres", "inventory-service", "order-service"],
+  "tags": ["database", "query", "latency", "migration", "sev2"],
+  "meta": {"severity": "HIGH", "duration_minutes": 73, "date": "2025-06-30"},
+  "content": "Summary: A schema migration dropped and rebuilt an index on the stock table; during the rebuild window, inventory queries fell back to sequential scans, piling up connections and slowing every database-dependent service.\n\nSymptoms: query_latency_ms on postgres rose 15x; db_connections climbed as queries queued (secondary symptom, not the origin); inventory-service latency rose first, then order-service; no error-rate spike initially — latency-only degradation.\n\nRoot cause: The migration used DROP INDEX then CREATE INDEX instead of CREATE INDEX CONCURRENTLY alongside; the table's main read path had no covering index for 40+ minutes.\n\nRemediation: The rebuild was allowed to finish (aborting would have wasted the progress); non-critical read traffic was shed at the gateway meanwhile.\n\nLessons learned: Connection growth can be a symptom of slow queries rather than a leak — check whether query latency rose before connections did; index changes must use CONCURRENTLY on hot tables."
+}

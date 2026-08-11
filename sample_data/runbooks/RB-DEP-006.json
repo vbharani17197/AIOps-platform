@@ -1,0 +1,8 @@
+{
+  "ref": "RB-DEP-006",
+  "title": "Dependency Failure Investigation",
+  "doc_type": "RUNBOOK",
+  "services": ["payment-service", "order-service", "api-gateway"],
+  "tags": ["dependency", "failure", "circuit-breaker", "downstream"],
+  "content": "Purpose: Respond to a hard downstream dependency failure cascading into upstream services.\n\nSymptoms: one service showing near-total error rate (connection refused, circuit breaker OPEN); immediate error and latency increases in every service that calls it; gateway alerts.\n\nDiagnostic steps:\n1. Identify the deepest failing service — the one whose errors are connection-level (ECONNREFUSED, circuit OPEN) rather than propagated 5xx.\n2. Determine whether the dependency's process is down, unreachable (network), or overloaded.\n3. Check whether its own dependencies (database, external processor) failed first.\n4. Confirm circuit breakers upstream have opened — if not, upstream retry pressure may be making recovery harder.\n\nRemediation options:\n- Restart the failed dependency service. Risk: LOW if it is already fully down.\n- If an external provider is down, enable the degraded-mode path (queue payments for retry) at the calling services. Risk: MEDIUM.\n- Shed or pause traffic at the gateway to protect recovery. Risk: HIGH — deliberate degradation.\n\nVerification: the dependency answers health checks; upstream circuit breakers close; error rates return to baseline in dependency order (deepest first).\n\nSafety warnings: Bring the dependency back before closing upstream circuit breakers, or the recovering service will be crushed by queued retries."
+}

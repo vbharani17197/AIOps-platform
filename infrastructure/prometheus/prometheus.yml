@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: aiops-backend
+    metrics_path: /api/v1/metrics/prometheus
+    static_configs:
+      - targets: ["backend:8000"]

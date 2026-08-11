@@ -1,0 +1,9 @@
+{
+  "ref": "INC-HIST-004",
+  "title": "Payment processor outage cascading to checkout",
+  "doc_type": "HISTORICAL_INCIDENT",
+  "services": ["payment-service", "order-service", "api-gateway", "frontend"],
+  "tags": ["dependency", "failure", "circuit-breaker", "sev1"],
+  "meta": {"severity": "CRITICAL", "duration_minutes": 61, "date": "2025-10-08"},
+  "content": "Summary: The external payment processor became unreachable; payment-service failed hard and the failure cascaded through order-service to the gateway, blocking all checkouts for 61 minutes.\n\nSymptoms: payment-service http_error_rate jumped to ~80% within two minutes; logs showed 'payment processor unreachable: connect ECONNREFUSED' and 'circuit breaker OPEN for processor gateway'; order-service returned 503 for checkout; api-gateway and frontend logged failed API requests.\n\nRoot cause: The payment processor's regional endpoint went down. Our circuit breaker opened correctly at payment-service, but order-service lacked a degraded-mode path, so every checkout failed outright instead of queueing.\n\nRemediation: Traffic was pointed at the processor's secondary region endpoint; payment-service recovered immediately. A queue-and-retry degraded mode for order-service shipped two sprints later.\n\nLessons learned: A hard dependency failure shows connection-level errors at the deepest service and propagated 5xx above it — find the ECONNREFUSED layer to find the origin; failover to the secondary endpoint should be automated."
+}

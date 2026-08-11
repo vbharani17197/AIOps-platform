@@ -1,0 +1,8 @@
+{
+  "ref": "RB-MEM-003",
+  "title": "Memory Leak Investigation",
+  "doc_type": "RUNBOOK",
+  "services": ["inventory-service", "order-service", "notification-service"],
+  "tags": ["memory", "leak", "gc", "oom"],
+  "content": "Purpose: Identify and contain gradual memory growth leading to service instability.\n\nSymptoms: memory_utilization climbing steadily over hours without corresponding traffic growth; GC pause warnings exceeding 400ms; heap utilization warnings; OutOfMemoryError entries; degraded latency as memory pressure grows; eventual crash-restart loops.\n\nDiagnostic steps:\n1. Plot memory_utilization over 6+ hours — a leak shows monotonic growth across GC cycles; a plateau suggests a working-set increase instead.\n2. Correlate the growth start time with deployments and configuration changes.\n3. Inspect logs for GC pause warnings and allocation failures.\n4. If heap dumps are available, compare object counts between two dumps 30 minutes apart.\n\nRemediation options:\n- Restart the affected service to reclaim memory (buys time, does not fix the leak). Risk: LOW with multiple replicas.\n- Roll back the deployment that correlates with the growth start. Risk: MEDIUM.\n- Schedule rolling restarts as a stopgap while the leak is fixed in code. Risk: LOW.\n\nVerification: memory_utilization returns to baseline after restart and grows no faster than before the suspect deployment; GC warnings stop.\n\nSafety warnings: A restart hides the evidence — capture a heap dump or at least memory metrics before restarting if the leak needs diagnosis."
+}

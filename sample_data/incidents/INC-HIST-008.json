@@ -1,0 +1,9 @@
+{
+  "ref": "INC-HIST-008",
+  "title": "Notification queue backlog after consumer deadlock",
+  "doc_type": "HISTORICAL_INCIDENT",
+  "services": ["notification-service", "redis"],
+  "tags": ["queue", "backlog", "deadlock", "sev3"],
+  "meta": {"severity": "MEDIUM", "duration_minutes": 95, "date": "2025-05-12"},
+  "content": "Summary: A deadlock in notification-service's consumer pool stopped queue draining; queue_depth in Redis grew for over an hour before alerting, delaying customer notifications.\n\nSymptoms: queue_depth grew linearly from ~10 to over 4,000; notification-service CPU near zero (consumers blocked, not busy); no error logs — the consumers were silently deadlocked.\n\nRoot cause: Two consumer threads acquired a template-cache lock and a delivery-client lock in opposite orders under a rare template-refresh race.\n\nRemediation: Restarting notification-service cleared the deadlock and the queue drained in 12 minutes. Lock ordering was fixed and a watchdog added to alert when consumption stalls while depth grows.\n\nLessons learned: A growing queue with an idle consumer indicates a stuck consumer, not queue-system trouble; absence of errors is itself a signal — deadlocks are silent."
+}

@@ -1,0 +1,8 @@
+{
+  "ref": "RB-REDIS-008",
+  "title": "Redis Connectivity Troubleshooting",
+  "doc_type": "RUNBOOK",
+  "services": ["redis", "authentication-service", "inventory-service", "notification-service"],
+  "tags": ["redis", "cache", "queue", "connectivity"],
+  "content": "Purpose: Diagnose Redis connectivity and queue-depth problems.\n\nSymptoms: connection timeout errors to redis; queue_depth climbing; session/auth failures (cache-backed sessions); notification delivery delays.\n\nDiagnostic steps:\n1. Confirm redis answers PING from an affected host.\n2. Check redis memory: evictions or OOM refusals indicate memory pressure, not network.\n3. Check queue_depth growth: producers outpacing consumers indicates a stuck or slow consumer, not redis itself.\n4. Review maxclients and current connection counts.\n\nRemediation options:\n- Restart the stuck consumer service to resume queue draining. Risk: LOW.\n- Clear the affected demo cache namespace if poisoned entries are suspected. Risk: LOW — cache rebuild causes brief latency.\n- Restart redis only as a last resort. Risk: HIGH — all cached sessions drop.\n\nVerification: PING succeeds from all clients; queue_depth drains toward baseline; auth error rate normalizes.\n\nSafety warnings: Clearing cache under peak load causes a thundering-herd rebuild; do it gradually or off-peak when possible."
+}

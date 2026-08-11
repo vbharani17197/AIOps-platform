@@ -1,0 +1,17 @@
+alembic==1.18.5
+bcrypt==5.0.0
+fastapi==0.139.0
+httpx==0.28.1
+orjson==3.11.9
+pgvector==0.5.0
+psycopg2-binary==2.9.12
+pydantic==2.13.4
+pydantic-settings==2.14.2
+pytest==9.1.1
+pytest-asyncio==1.4.0
+python-jose[cryptography]==3.5.0
+python-multipart==0.0.32
+redis==8.0.1
+SQLAlchemy==2.0.51
+uvicorn[standard]==0.50.2
+posthog>=6.0.0

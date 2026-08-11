@@ -1,0 +1,8 @@
+{
+  "ref": "RB-DEPLOY-007",
+  "title": "Deployment Rollback",
+  "doc_type": "RUNBOOK",
+  "services": ["api-gateway", "order-service", "frontend"],
+  "tags": ["deployment", "rollback", "regression", "release"],
+  "content": "Purpose: Safely roll back a deployment that introduced a regression.\n\nSymptoms: error rate or latency increase beginning within minutes of a deployment marker; new exception signatures in logs matching changed code paths; customer-facing failures on routes touched by the release.\n\nPrerequisites: identification of the exact deployed version and the last known-good version; OPERATOR approval; rollback capability in the deployment system.\n\nDiagnostic steps:\n1. Confirm causality: overlay the deployment timestamp on the error-rate chart. Regressions show a step change at the deploy time, not a gradual drift.\n2. Verify the new exception signatures reference code changed in the release.\n3. Check that no schema migration in the release blocks a rollback (backward-incompatible migrations require a fix-forward instead).\n\nRemediation steps:\n1. Announce the rollback in the incident channel.\n2. Roll back to the last known-good version.\n3. Watch error rate and latency during the rollout.\n\nVerification: error rate returns to pre-deploy baseline within one rollout cycle; the new exception signatures disappear; synthetic transactions pass.\n\nRollback guidance (of the rollback): if the previous version also fails, the fault is environmental, not the release — stop rolling back and investigate shared infrastructure.\n\nSafety warnings: Never roll back across a destructive schema migration. Rollback and configuration changes must not be combined in one step."
+}

@@ -1,0 +1,8 @@
+{
+  "ref": "RB-LAT-005",
+  "title": "Service Latency Investigation",
+  "doc_type": "RUNBOOK",
+  "services": ["api-gateway", "order-service", "payment-service", "authentication-service"],
+  "tags": ["latency", "performance", "slow"],
+  "content": "Purpose: Diagnose elevated request latency on one or more services.\n\nSymptoms: request_latency_ms multiples above baseline; slow-response warnings from upstream callers; queueing indicators.\n\nDiagnostic steps:\n1. Identify whether latency rose on one service or propagated along the dependency chain — latency usually flows upstream from the slowest dependency.\n2. Check the slowest service's own resources: CPU, memory, connection pools.\n3. Check its dependencies: database query latency, cache hit rate, downstream call times.\n4. Correlate with traffic: request_rate spikes cause queueing latency; flat traffic with rising latency points at resource degradation or a slow dependency.\n5. Review recent deployments across the chain.\n\nRemediation options:\n- Address the root resource (scale, pool reset, restart) at the deepest slow service rather than treating upstream symptoms. Risk varies by action.\n- Increase timeouts only as a temporary stopgap, never as a fix. Risk: LOW but masks the problem.\n\nVerification: p95 latency within 20% of baseline at every hop of the chain.\n\nSafety warnings: Fix the deepest affected dependency first; restarting upstream services while the dependency is still slow only churns connections."
+}

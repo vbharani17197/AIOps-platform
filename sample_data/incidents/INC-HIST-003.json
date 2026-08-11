@@ -1,0 +1,9 @@
+{
+  "ref": "INC-HIST-003",
+  "title": "Inventory-service memory leak causing nightly instability",
+  "doc_type": "HISTORICAL_INCIDENT",
+  "services": ["inventory-service", "order-service"],
+  "tags": ["memory", "leak", "gc", "sev2"],
+  "meta": {"severity": "HIGH", "duration_minutes": 190, "date": "2025-08-22"},
+  "content": "Summary: A slow memory leak in inventory-service's stock reconciliation worker degraded performance every evening until the nightly restart, and eventually caused OutOfMemoryError crashes.\n\nSymptoms: memory_utilization climbed steadily from 55% to above 90% over each day; GC pauses exceeded 400ms in the evening; OutOfMemoryError in the reconciliation worker; order-service observed slow responses from inventory-service.\n\nRoot cause: The reconciliation worker cached per-SKU deltas in an unbounded map keyed by (sku, warehouse, hour); keys never expired, so memory grew with catalogue size times hours of uptime.\n\nRemediation: Immediate mitigation was a rolling restart of inventory-service replicas. The fix bounded the cache with an LRU policy and added an eviction metric.\n\nLessons learned: Monotonic memory growth across GC cycles distinguishes a leak from working-set growth; capture memory metrics before restarting or the evidence is lost; unbounded caches are the most common leak source."
+}

@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Control-room design tokens.
+   Severity colors are reserved: amber/red mean severity, never decoration. */
+@theme {
+  --color-surface-0: #0d1117; /* app background */
+  --color-surface-1: #151b23; /* panels */
+  --color-surface-2: #1d2530; /* raised elements */
+  --color-line: #2b3644; /* hairline borders */
+  --color-ink: #dbe4ee; /* primary text */
+  --color-ink-dim: #8494a7; /* secondary text */
+  --color-signal: #4fd6d9; /* interaction accent (phosphor cyan) */
+  --color-ok: #3fb27f;
+  --color-warn: #e0a63a;
+  --color-crit: #e05d5d;
+
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-surface-0);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

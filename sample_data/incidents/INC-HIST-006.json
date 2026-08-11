@@ -1,0 +1,9 @@
+{
+  "ref": "INC-HIST-006",
+  "title": "Redis eviction storm degrading authentication",
+  "doc_type": "HISTORICAL_INCIDENT",
+  "services": ["redis", "authentication-service", "api-gateway"],
+  "tags": ["redis", "cache", "sessions", "sev2"],
+  "meta": {"severity": "HIGH", "duration_minutes": 44, "date": "2025-07-19"},
+  "content": "Summary: Redis reached its memory limit and began evicting session keys, forcing mass re-authentication and overloading authentication-service for 44 minutes.\n\nSymptoms: redis memory_utilization at 100% with rising evictions; authentication-service request_rate tripled (session cache misses forcing re-auth); auth latency climbed; sporadic 401s at the gateway.\n\nRoot cause: A new feature stored oversized personalization blobs in the shared session Redis, tripling per-session memory and pushing the instance to its eviction ceiling.\n\nRemediation: The personalization keys were purged from the cache (namespace clear), immediately relieving memory pressure. Personalization data moved to its own Redis instance with a size budget.\n\nLessons learned: Shared caches need per-namespace budgets; an eviction storm looks like an auth traffic surge from the service's perspective — check cache hit rate before scaling auth."
+}

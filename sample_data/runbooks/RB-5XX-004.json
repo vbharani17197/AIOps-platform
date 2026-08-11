@@ -1,0 +1,8 @@
+{
+  "ref": "RB-5XX-004",
+  "title": "HTTP 5xx Troubleshooting",
+  "doc_type": "RUNBOOK",
+  "services": ["api-gateway", "frontend", "order-service"],
+  "tags": ["http", "5xx", "errors", "availability"],
+  "content": "Purpose: Triage elevated HTTP 5xx error rates.\n\nSymptoms: http_error_rate above 5% (warning) or 15% (critical); customer-facing failures; error logs showing unhandled exceptions or upstream failures.\n\nDiagnostic steps:\n1. Determine the blast radius: is the error rate elevated on one service or several? Multiple services failing together usually indicates a shared dependency (database, cache) or the gateway itself.\n2. Sample the error logs: distinguish 500 (application fault), 502/503 (dependency unavailable), and 504 (timeout).\n3. Check for a deployment marker immediately before the error-rate rise — deployment regressions are the leading cause of sudden 5xx spikes.\n4. Trace a failing request end-to-end using its trace ID to find the first failing hop.\n5. Check dependency health: database connections, cache availability, downstream service error rates.\n\nRemediation options:\n- Roll back the most recent deployment if errors began right after it. Risk: MEDIUM.\n- Restart the failing service if it is wedged (e.g. exhausted worker pool). Risk: MEDIUM.\n- Fail over or shed load at the gateway if a downstream cannot recover quickly. Risk: HIGH — degrades functionality deliberately.\n\nVerification: http_error_rate returns below 1% within 10 minutes; synthetic checkout succeeds; no new unhandled exceptions in logs.\n\nSafety warnings: Never retry-storm a struggling dependency; ensure retries have backoff before re-enabling traffic."
+}

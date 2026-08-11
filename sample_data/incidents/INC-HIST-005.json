@@ -1,0 +1,9 @@
+{
+  "ref": "INC-HIST-005",
+  "title": "API gateway deployment regression (NullPointerException in middleware)",
+  "doc_type": "HISTORICAL_INCIDENT",
+  "services": ["api-gateway", "frontend"],
+  "tags": ["deployment", "regression", "rollback", "sev2"],
+  "meta": {"severity": "HIGH", "duration_minutes": 19, "date": "2025-12-01"},
+  "content": "Summary: An api-gateway release introduced a null-handling bug in request middleware, raising the gateway error rate to 16% within minutes of the deploy. Rolled back in 19 minutes.\n\nSymptoms: deployment marker at 14:02; http_error_rate step change from 0.5% to ~16% at 14:05; new 'unhandled exception in request middleware: NullPointerException' log signature; frontend logged failed /checkout API calls; latency roughly doubled.\n\nRoot cause: The release changed header parsing and dereferenced an optional header without a null check; requests lacking the header (about one in six) crashed the middleware.\n\nRemediation: Immediate rollback to the previous version. Error rate returned to baseline within one rollout cycle. The fix with a null guard and a regression test shipped the same day.\n\nLessons learned: A step-change in error rate aligned to a deployment marker is near-conclusive evidence of a regression; new exception signatures referencing changed code confirm it; roll back first, debug after."
+}
